@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101210">
+  <meta name="description" content="Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds">
+  <title>Ancient Worlds Video Archive</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/forms.config.js"></script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a><div class="staging-banner" id="stagingBanner" role="status" hidden data-i18n="stagingBanner">PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.</div>
+  <header class="topbar">
+    <a class="brand-lockup" href="#home" aria-label="Ancient Worlds Video Archive home">
+      <span class="brand-ancient">ANCIENT WORLDS</span>
+      <span class="brand-archive">VIDEO ARCHIVE</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#collection" data-i18n="navExplore">Explore</a>
+      <button class="nav-link" id="bookmarkOpen" type="button" data-i18n="bookmark">Bookmark this website</button>
+      <label class="language-picker"><span class="sr-only" data-i18n="language">Language</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="es">ES</option></select></label>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </header>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+    <a href="#home" data-i18n="navHome">Home</a><a href="#collection" data-i18n="navExplore">Explore</a>
+    <button class="nav-link" id="mobileBookmarkOpen" type="button" data-i18n="bookmark">Bookmark this website</button>
+    <label class="mobile-language"><span data-i18n="language">Language</span><select id="mobileLanguageSelect" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select></label>
+  </nav>
+
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="heroTitle">
+      <div class="hero-grain" aria-hidden="true"></div><div class="hero-content">
+        <p class="eyebrow" data-i18n="curated">A CURATED COLLECTION</p>
+        <h1 id="heroTitle"><span>ANCIENT WORLDS</span><span class="hero-archive">VIDEO ARCHIVE</span></h1>
+        <p class="hero-subtitle" data-i18n="subtitle">Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds</p>
+        <p class="hero-copy" data-i18n="heroCopy">Explore the histories, ideas and material cultures that shaped our world.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#collection" data-i18n="exploreCollection">Explore the collection <span aria-hidden="true">↓</span></a><button class="button button-quiet" id="heroPlay" type="button" hidden data-i18n="playFeatured">Play featured film</button></div>
+        <p class="hero-note" data-i18n="manualPolicy">New videos are added exclusively through manual administrator actions or manually reviewed visitor suggestions. The catalogue never searches for or imports new YouTube uploads automatically.</p>
+      </div>
+      <div class="hero-stamp" aria-hidden="true"><span>EST.</span><b>HUMAN<br>HISTORY</b><i>•</i><span>CURATED</span></div>
+    </section>
+
+    <section class="discovery" id="collection" aria-labelledby="collectionTitle">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p><h2 id="collectionTitle" data-i18n="collection">Explore the collection</h2></div><p class="archive-count" id="archiveCount" aria-live="polite"></p></div>
+      <form class="search-panel" id="searchForm" role="search">
+        <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only" data-i18n="searchLabel">Search the archive</span><input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search titles, people, places, keywords…"><kbd>/</kbd></label>
+        <details class="filter-details" id="filterDetails"><summary><span aria-hidden="true">☷</span> <span data-i18n="filters">Filters</span><span class="filter-count" id="filterCount" hidden>0</span></summary>
+          <div class="filter-grid">
+            <label><span data-i18n="category">Category</span><select id="categoryFilter"><option value="" data-i18n="allCategories">All categories</option></select></label>
+            <label><span data-i18n="languageFilter">Video language</span><select id="videoLanguageFilter"><option value="" data-i18n="anyLanguage">Any language</option></select></label>
+            <label><span data-i18n="tag">Tag</span><select id="tagFilter"><option value="" data-i18n="allTags">All tags</option></select></label>
+            <label><span data-i18n="keyword">Keyword</span><select id="keywordFilter"><option value="" data-i18n="allKeywords">All keywords</option></select></label>
+            <label><span data-i18n="topic">Topic</span><select id="topicFilter"><option value="" data-i18n="allTopics">All topics</option></select></label>
+            <label><span data-i18n="period">Historical period</span><select id="periodFilter"><option value="" data-i18n="allPeriods">All periods</option></select></label>
+            <label><span data-i18n="location">Location</span><select id="locationFilter"><option value="" data-i18n="allLocations">All locations</option></select></label>
+            <label><span data-i18n="uploadFrom">YouTube upload from</span><input id="uploadFrom" type="date"></label>
+            <label><span data-i18n="uploadTo">YouTube upload to</span><input id="uploadTo" type="date"></label>
+            <label><span data-i18n="addedFrom">Added to catalogue from</span><input id="addedFrom" type="date"></label>
+            <label><span data-i18n="addedTo">Added to catalogue to</span><input id="addedTo" type="date"></label>
+            <button type="reset" class="reset-filters" data-i18n="clearFilters">Clear filters</button>
+          </div>
+        </details>
+        <label class="sort-control"><span data-i18n="sortBy">Sort by</span><select id="sortSelect">
+          <option value="catalogue_desc" data-i18n="sortRecent">Recently added</option><option value="catalogue_asc" data-i18n="sortOldAdded">Earliest added</option><option value="upload_desc" data-i18n="sortUploadNew">Newest uploads</option><option value="upload_asc" data-i18n="sortUploadOld">Oldest uploads</option><option value="title_asc" data-i18n="sortTitleAZ">Title A–Z</option><option value="title_desc" data-i18n="sortTitleZA">Title Z–A</option>
+        </select></label>
+      </form>
+      <div id="searchResults" class="search-results" aria-live="polite" hidden></div>
+      <div class="load-more-wrap"><button id="loadMore" class="button button-outline" type="button" hidden data-i18n="loadMore">Load more</button></div>
+      <div id="shelves">
+        <section class="shelf" id="featuredShelf" hidden aria-labelledby="featuredTitle"><div class="shelf-heading"><div><p class="eyebrow" data-i18n="editorsSelection">EDITOR'S SELECTION</p><h3 id="featuredTitle" data-i18n="featured">Featured</h3></div><div class="shelf-controls"></div></div><div class="carousel" data-shelf="featured"></div></section>
+        <section class="shelf" id="recentShelf" hidden aria-labelledby="recentTitle"><div class="shelf-heading"><div><p class="eyebrow" data-i18n="freshFromArchive">FRESH FROM THE ARCHIVE</p><h3 id="recentTitle" data-i18n="recentlyAdded">Recently added</h3></div><div class="shelf-controls"></div></div><div class="carousel" data-shelf="recent"></div></section>
+        <div id="categoryShelves"></div>
+        <section class="empty-state" id="emptyState" hidden><div class="empty-glyph" aria-hidden="true">✳</div><p class="eyebrow" data-i18n="awaitingStories">A LIVING ARCHIVE</p><h3 data-i18n="emptyTitle">The collection is taking shape</h3><p data-i18n="emptyCopy">There are no published films to show just yet. Check back as this curated archive grows.</p></section>
+      </div>
+      <div class="results-end" id="resultsEnd" hidden><span data-i18n="endOfResults">You have reached the end of the collection.</span></div>
+    </section>
+
+    <section class="participate" aria-label="Participate">
+      <div><p class="eyebrow" data-i18n="helpBuild">HELP BUILD THE ARCHIVE</p><h2 data-i18n="foundSomething">Found something worth preserving?</h2><p data-i18n="shareDiscovery">Share a discovery or let us know if a film is no longer available.</p></div>
+      <div class="participate-actions"><button class="button button-outline" type="button" data-feedback="suggestion" data-i18n="suggestVideo">Suggest a video</button><button class="button button-outline" type="button" data-feedback="report" data-i18n="reportLink">Report a broken link</button></div>
+    </section>
+  </main>
+  <footer class="footer"><a class="footer-brand" href="#home"><span>ANCIENT WORLDS</span><b>VIDEO ARCHIVE</b></a><p data-i18n="subtitle">Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds</p><div class="footer-bottom"><span>© <span id="year"></span> Ancient Worlds Video Archive</span><span data-i18n="footerNote">A curated, human-led archive. Never automatically discovered.</span><button type="button" id="footerBookmark" class="footer-link" data-i18n="bookmark">Bookmark this website</button></div></footer>
+
+  <dialog class="site-dialog player-dialog" id="playerDialog" aria-labelledby="playerTitle">
+    <div class="dialog-backdrop" data-close-player></div><section class="player-window" role="document"><header class="player-header"><div><p class="eyebrow" data-i18n="nowPlaying">NOW PLAYING</p><h2 id="playerTitle"></h2><p id="playerChannel" class="player-channel"></p></div><button class="close-button" type="button" data-close-player aria-label="Close player" data-i18n-aria="closePlayer">×</button></header><div class="player-frame-wrap"><iframe id="youtubePlayer" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="player-unavailable" id="playerUnavailable" hidden><p data-i18n="embedUnavailable">This video may be unavailable or restricted from embedding.</p><a id="youtubeDirectLink" target="_blank" rel="noopener noreferrer" data-i18n="watchOnYoutube">Open on YouTube ↗</a></div></div><p class="player-footnote" data-i18n="playerHint">Playback is provided by YouTube. If playback is restricted, use the direct link above.</p></section>
+  </dialog>
+  <dialog class="site-dialog help-dialog" id="bookmarkDialog" aria-labelledby="bookmarkTitle"><div class="dialog-backdrop" data-close-dialog="bookmarkDialog"></div><section class="help-window"><button class="close-button help-close" type="button" data-close-dialog="bookmarkDialog" aria-label="Close" data-i18n-aria="closeDialog">×</button><p class="eyebrow" data-i18n="keepClose">KEEP THE ARCHIVE CLOSE</p><h2 id="bookmarkTitle" data-i18n="bookmarkHelpTitle">Save this archive for later</h2><p data-i18n="bookmarkHelpCopy">Your browser does not allow this page to add a bookmark automatically. Use your browser's bookmark or favourites menu, or press:</p><div class="shortcut" data-platform="other"><span data-i18n="windowsLinux">Windows / Linux</span><kbd>Ctrl</kbd><b>+</b><kbd>D</kbd></div><div class="shortcut" data-platform="mac"><span>macOS</span><kbd>⌘ Cmd</kbd><b>+</b><kbd>D</kbd></div><p class="help-foot" data-i18n="bookmarkMenuHint">You can also choose “Bookmark” or “Add to favourites” from your browser menu.</p></section></dialog>
+  <dialog class="site-dialog notice-dialog" id="noticeDialog" aria-labelledby="noticeTitle"><div class="dialog-backdrop" data-close-dialog="noticeDialog"></div><section class="help-window"><button class="close-button help-close" type="button" data-close-dialog="noticeDialog" aria-label="Close" data-i18n-aria="closeDialog">×</button><p class="eyebrow" data-i18n="formLinkStatus">VISITOR FEEDBACK</p><h2 id="noticeTitle"></h2><p id="noticeCopy"></p></section></dialog>
+</body>
+</html>
