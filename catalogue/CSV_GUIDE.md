@@ -15,9 +15,8 @@ Edit `videos.csv` in Excel and save it as **CSV UTF-8 (delimited by semicolons)*
 - `language`: spoken language code, for example `en`, `es`, or `fr`; it becomes a filter option.
 - `event_en` / `event_es`: bilingual event name, when relevant.
 - `youtube_upload_timestamp`: YouTube upload date/time in ISO 8601 format, for example `2025-06-06T09:19:56Z`.
-- `catalogue_added_at`: date added to the archive, preferably `YYYY-MM-DD`.
+- `catalogue_added_at`: exact UTC date and time the video first appeared on the website, in ISO 8601 format. The local uploader fills this automatically for new videos; leave it blank when preparing a row.
 - `tags_en`, `tags_es`, `keywords_en`, `keywords_es`: optional terms; separate several with `|`.
-- `featured`: `TRUE` or `FALSE`.
 
 Do not remove or rename the header columns. Excel may quote fields containing semicolons or line breaks; that is expected. Save the completed file as CSV UTF-8 with semicolons, then upload `videos.csv` to the `main` branch of this repository. Each row becomes part of the public collection after GitHub Pages deploys.
 
