@@ -23,7 +23,10 @@
   const val = (...values) => values.find(value => value !== undefined && value !== null && value !== '');
   const list = value => Array.isArray(value) ? value : (value == null || value === '' ? [] : String(value).split(/[,;|]/).map(s=>s.trim()).filter(Boolean));
   const videoId = video => val(video.youtube_video_id, video.youtube_id, video.video_id, video.id);
-  const titleOf = video => state.lang === 'es' ? val(video.catalogue_title_es, video.catalogue_title, video.catalogue_title_en, video.title, video.original_youtube_title, '') : val(video.catalogue_title_en, video.catalogue_title, video.title, video.original_youtube_title, '');
+  const titleOf = video => {
+    if(['de','fr'].includes(String(video.language||'').toLowerCase().split('-')[0])) return val(video.original_youtube_title, video.catalogue_title, video.catalogue_title_en, video.catalogue_title_es, video.title, '');
+    return state.lang === 'es' ? val(video.catalogue_title_es, video.catalogue_title, video.catalogue_title_en, video.title, video.original_youtube_title, '') : val(video.catalogue_title_en, video.catalogue_title, video.title, video.original_youtube_title, '');
+  };
   const categoryCanonical = video => val(video.category_en, video.category, video.category_name, video.category_label, '');
   const categoryOf = video => {
     const canonical=categoryCanonical(video);
@@ -40,7 +43,7 @@
   const addedDate = video => val(video.catalogue_added_at, video.added_at, video.catalogue_date, '');
   const dateValue = value => { if (!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0,10) : d.toISOString().slice(0,10); };
   const displayDate = value => {const normalized=dateValue(value);if(!normalized)return t('dateUnavailable');const d=new Date(`${normalized}T12:00:00`);return new Intl.DateTimeFormat(state.lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);};
-  const unique = values => [...new Set(values.flatMap(list).filter(Boolean).map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+  const unique = values => [...new Set(values.flatMap(value=>Array.isArray(value)?value:[value]).filter(Boolean).map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
   const standardCategory = (category) => {
     const key=norm(category);
     if(key==='conferences and lectures'||key==='conferences & lectures')return state.lang==='es'?'Conferencias y ponencias':category;
