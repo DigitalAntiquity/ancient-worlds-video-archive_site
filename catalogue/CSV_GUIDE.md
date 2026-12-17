@@ -13,7 +13,7 @@ Edit `videos.csv` in Excel and save it as **CSV UTF-8 (delimited by semicolons)*
 - `channel_name`, `channel_id`, `thumbnail_url`: channel and image details.
 - `category_en` / `category_es`: category labels in both languages.
 - `language`: spoken language code, for example `en`, `es`, or `fr`; it becomes a filter option.
-- `event_en` / `event_es`: bilingual event name, when relevant.
+- `event_en` / `event_es`: event name in its original language; keep the same original-language name in both columns instead of translating it.
 - `youtube_upload_timestamp`: YouTube upload date/time in ISO 8601 format, for example `2025-06-06T09:19:56Z`.
 - `catalogue_added_at`: exact UTC date and time the video first appeared on the website, in ISO 8601 format. The local uploader fills this automatically for new videos; leave it blank when preparing a row.
 - `tags_en`, `tags_es`, `keywords_en`, `keywords_es`: optional terms; separate several with `|`.
