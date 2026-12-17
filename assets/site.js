@@ -40,7 +40,7 @@
   const addedDate = video => val(video.catalogue_added_at, video.added_at, video.catalogue_date, '');
   const dateValue = value => { if (!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0,10) : d.toISOString().slice(0,10); };
   const displayDate = value => {const normalized=dateValue(value);if(!normalized)return t('dateUnavailable');const d=new Date(`${normalized}T12:00:00`);return new Intl.DateTimeFormat(state.lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);};
-  const unique = values => [...new Set(values.flatMap(list).filter(Boolean).map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+  const unique = values => [...new Set(values.flatMap(value=>Array.isArray(value)?value:[value]).filter(Boolean).map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
   const standardCategory = (category) => {
     const key=norm(category);
     if(key==='conferences and lectures'||key==='conferences & lectures')return state.lang==='es'?'Conferencias y ponencias':category;
