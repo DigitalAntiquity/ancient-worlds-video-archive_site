@@ -24,7 +24,16 @@
   const list = value => Array.isArray(value) ? value : (value == null || value === '' ? [] : String(value).split(/[,;|]/).map(s=>s.trim()).filter(Boolean));
   const videoId = video => val(video.youtube_video_id, video.youtube_id, video.video_id, video.id);
   const titleOf = video => val(video.catalogue_title, video.title, video.original_youtube_title, '');
-  const categoryOf = video => val(video.category, video.category_name, video.category_label, '');
+  const categoryCanonical = video => val(video.category_en, video.category, video.category_name, video.category_label, '');
+  const categoryOf = video => {
+    const canonical=categoryCanonical(video);
+    return standardCategory(state.lang==='es'?val(video.category_es,canonical):val(video.category_en,canonical));
+  };
+  const termCanonical = (video,kind) => list(video[`${kind}_en`]).length?list(video[`${kind}_en`]):list(video[kind]);
+  const termLocalized = (video,kind) => {
+    const english=termCanonical(video,kind),localized=list(video[`${kind}_${state.lang}`]);
+    return state.lang==='es'&&localized.length===english.length?localized:english;
+  };
   const uploadDate = video => val(video.youtube_upload_timestamp, video.youtube_upload_date, video.upload_date, video.youtube_upload_api_value, '');
   const addedDate = video => val(video.catalogue_added_at, video.added_at, video.catalogue_date, '');
   const dateValue = value => { if (!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0,10) : d.toISOString().slice(0,10); };
@@ -57,18 +66,27 @@
     unique(values).forEach(value=>select.add(new Option(optionLabel(value),value)));
     if([...select.options].some(o=>o.value===current))select.value=current;
   }
+  function fillCategoryOptions() {
+    const select=$('#categoryFilter'),current=select.value;
+    select.replaceChildren(new Option(t('allCategories'),''));
+    unique(state.all.map(categoryCanonical)).forEach(key=>{
+      const video=state.all.find(item=>categoryCanonical(item)===key);
+      select.add(new Option(categoryOf(video),key));
+    });
+    if([...select.options].some(option=>option.value===current))select.value=current;
+  }
   function populateFilters() {
-    fillOptions('#categoryFilter',state.all.map(categoryOf),'allCategories');
+    fillCategoryOptions();
     fillOptions('#videoLanguageFilter',state.all.map(v=>v.language),'anyLanguage');
   }
   function textIndex(video) {
-    return norm([video.catalogue_title,video.title,video.original_youtube_title,video.channel_name,video.description,video.topic,video.historical_period,video.period,video.location,video.language,categoryOf(video),...list(video.keywords),...list(video.tags)].filter(Boolean).join(' '));
+    return norm([video.catalogue_title,video.title,video.original_youtube_title,video.channel_name,video.description,video.topic,video.historical_period,video.period,video.location,video.language,categoryCanonical(video),categoryOf(video),...termCanonical(video,'keywords'),...termLocalized(video,'keywords'),...termCanonical(video,'tags'),...termLocalized(video,'tags')].filter(Boolean).join(' '));
   }
   function matches(video) {
     const q=norm($('#searchInput').value.trim());
     if(q&&!textIndex(video).includes(q))return false;
     const filters=state.appliedFilters;
-    if(filters.category&&categoryOf(video)!==filters.category)return false;
+    if(filters.category&&categoryCanonical(video)!==filters.category)return false;
     if(filters.language&&video.language!==filters.language)return false;
     const ranges=[[filters.uploadFrom,filters.uploadTo,uploadDate(video)],[filters.addedFrom,filters.addedTo,addedDate(video)]];
     for(const [lo,hi,date] of ranges){const d=dateValue(date);if(lo&&(!d||d<lo))return false;if(hi&&(!d||d>hi))return false;}
@@ -92,7 +110,7 @@
     if(src){try{const url=new URL(src,location.href);if(url.protocol==='https:'&&(url.hostname==='i.ytimg.com'||url.hostname.endsWith('.ytimg.com'))){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=url.href;img.addEventListener('load',()=>placeholder.remove(),{once:true});img.addEventListener('error',()=>img.remove(),{once:true});image.prepend(img);}}catch{}}
     image.append(node('span','play-indicator','▶'));play.append(image);
     const body=node('div','card-body');
-    const category=categoryOf(video);if(category)body.append(node('p','card-category',category));
+    const category=categoryOf(video);if(category)body.append(node('p','card-category',category));const tags=termLocalized(video,'tags');if(tags.length)body.append(node('p','card-tags',tags.join(' · ')));
     const titleButton=node('button','card-title-button',titleOf(video)||'Untitled video');titleButton.type='button';titleButton.setAttribute('aria-label',state.lang==='es'?`Reproducir ${titleOf(video)}`:`Play ${titleOf(video)}`);titleButton.addEventListener('click',()=>openPlayer(video,titleButton));body.append(titleButton);
     body.append(node('p','card-channel',val(video.channel_name,video.channel,'')));
     body.append(node('p','card-date',displayDate(uploadDate(video))));
@@ -128,7 +146,7 @@
     if(featured.length){const c=$('[data-shelf="featured"]');c.replaceChildren(...featured.slice(0,12).map(makeCard));}
     if(recent.length){$('[data-shelf="recent"]').replaceChildren(...recent.map(makeCard));}
     const target=$('#categoryShelves');target.replaceChildren();
-    const categories=unique(state.all.map(categoryOf));categories.forEach((category,index)=>{const categoryVideos=state.all.filter(v=>categoryOf(v)===category);target.append(shelf('category',standardCategory(category),categoryVideos,`category-${index}`,category));const eyebrow=$(`#category-${index} .eyebrow`);eyebrow.textContent=state.lang==='es'?'POR CATEGORÍA':'BY CATEGORY';});
+    const categories=unique(state.all.map(categoryCanonical));categories.forEach((category,index)=>{const categoryVideos=state.all.filter(v=>categoryCanonical(v)===category),label=categoryOf(categoryVideos[0]);target.append(shelf('category',label,categoryVideos,`category-${index}`,category));const eyebrow=$(`#category-${index} .eyebrow`);eyebrow.textContent=state.lang==='es'?'POR CATEGORÍA':'BY CATEGORY';});
   }
   function hasUserFilters(){return activeFilters();}
   function openDialog(dialog, focusElement) {if(!dialog.open){state.focusBeforeDialog=focusElement||document.activeElement;dialog.showModal();document.body.classList.add('dialog-open');const first=dialog.querySelector('button,[href]');first?.focus();}}
