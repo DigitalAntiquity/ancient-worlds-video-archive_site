@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#101210">
   <meta name="description" content="Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds">
   <title>Ancient Worlds Video Archive</title>
-  <link rel="stylesheet" href="assets/site.css?v=20261217-filterapply2">
+  <link rel="stylesheet" href="assets/site.css?v=20261217-event1">
   <script src="assets/forms.config.js"></script>
-  <script src="assets/site.js?v=20261217-feedback10" defer></script>
+  <script src="assets/site.js?v=20261217-event1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a><div class="staging-banner" id="stagingBanner" role="status" hidden data-i18n="stagingBanner">PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.</div>
@@ -52,6 +52,7 @@
           <div class="filter-grid">
             <label><span data-i18n="category">Category</span><select id="categoryFilter"><option value="" data-i18n="allCategories">All categories</option></select></label>
             <label><span data-i18n="languageFilter">Video language</span><select id="videoLanguageFilter"><option value="" data-i18n="anyLanguage">Any language</option></select></label>
+            <label><span data-i18n="event">Event / Evento</span><select id="eventFilter"><option value="" data-i18n="allEvents">All events</option></select></label>
             
             
             
@@ -73,6 +74,7 @@
       <div id="shelves">
         <section class="shelf" id="featuredShelf" hidden aria-labelledby="featuredTitle"><div class="shelf-heading"><div><p class="eyebrow" data-i18n="editorsSelection">EDITOR'S SELECTION</p><h3 id="featuredTitle" data-i18n="featured">Featured</h3></div><div class="shelf-controls"></div></div><div class="carousel" data-shelf="featured"></div></section>
         <section class="shelf" id="recentShelf" hidden aria-labelledby="recentTitle"><div class="shelf-heading"><div><p class="eyebrow" data-i18n="freshFromArchive">FRESH FROM THE ARCHIVE</p><h3 id="recentTitle" data-i18n="recentlyAdded">Recently added</h3></div><div class="shelf-controls"></div></div><div class="carousel" data-shelf="recent"></div></section>
+        <div id="eventShelves"></div>
         <div id="categoryShelves"></div>
         <section class="empty-state" id="emptyState" hidden><div class="empty-glyph" aria-hidden="true">✳</div><p class="eyebrow" data-i18n="awaitingStories">A LIVING ARCHIVE</p><h3 data-i18n="emptyTitle">The collection is taking shape</h3><p data-i18n="emptyCopy">There are no published videos to show just yet. Check back as this curated archive grows.</p></section>
       </div>
