@@ -289,7 +289,9 @@
   }
   async function loadCatalogue() {
     try {
-      const response=await fetch(`catalogue/videos.csv?t=${Date.now()}`,{cache:'no-store'});
+      const sitePath=location.pathname.endsWith('/')?location.pathname:`${location.pathname}/`;
+      const catalogueUrl=new URL(`catalogue/videos.csv?t=${Date.now()}`,new URL(sitePath,location.origin));
+      const response=await fetch(catalogueUrl,{cache:'no-store'});
       if(!response.ok)throw new Error('HTTP '+response.status);
       state.all=csvVideos(await response.text());
       if(!state.all.length)throw new Error('The video CSV has no valid video rows');
