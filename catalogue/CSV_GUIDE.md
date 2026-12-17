@@ -19,4 +19,5 @@ Edit `videos.csv` in Excel and save it as **CSV UTF-8 (delimited by semicolons)*
 - `tags_en`, `tags_es`, `keywords_en`, `keywords_es`: optional terms; separate several with `|`.
 - `featured`: `TRUE` or `FALSE`.
 
-Do not remove or rename the header columns. Excel may quote fields containing semicolons or line breaks; that is expected. Save and close Excel before running `upload_catalogue.bat`. The BAT validates the rows, commits only this CSV and pushes it to the `main` branch. Git must be configured in this clone with a GitHub noreply address.
+Do not remove or rename the header columns. Excel may quote fields containing semicolons or line breaks; that is expected. Save the completed file as CSV UTF-8 with semicolons, then upload `videos.csv` to the `main` branch of this repository. Each row becomes part of the public collection after GitHub Pages deploys.
+
