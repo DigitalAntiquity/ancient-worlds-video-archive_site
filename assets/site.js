@@ -171,17 +171,19 @@
     featuredShelf.hidden=!featured.length;recentShelf.hidden=!recent.length;
     if(featured.length){const c=$('[data-shelf="featured"]');c.replaceChildren(...featured.slice(0,12).map(makeCard));}
     if(recent.length){$('[data-shelf="recent"]').replaceChildren(...recent.map(makeCard));}
-    const eventTarget=$('#eventShelves');eventTarget.replaceChildren();
-    unique(state.all.map(eventCanonical)).forEach((eventName,index)=>{const videos=state.all.filter(v=>eventCanonical(v)===eventName),label=eventOf(videos[0]);eventTarget.append(shelf(label,'byEvent',videos,`event-${index}`,'#eventFilter',eventName));});
-    const target=$('#categoryShelves');target.replaceChildren();
-    const categories=unique(state.all.map(categoryCanonical));categories.forEach((category,index)=>{const categoryVideos=state.all.filter(v=>categoryCanonical(v)===category),label=categoryOf(categoryVideos[0]);target.append(shelf('category',label,categoryVideos,`category-${index}`,'#categoryFilter',category));const eyebrow=$(`#category-${index} .eyebrow`);eyebrow.textContent=state.lang==='es'?'POR CATEGORÍA':'BY CATEGORY';});
+    $('#eventShelves').replaceChildren();
+    $('#categoryShelves').replaceChildren();
   }
   function hasUserFilters(){return activeFilters();}
   function openDialog(dialog, focusElement) {if(!dialog.open){state.focusBeforeDialog=focusElement||document.activeElement;dialog.showModal();document.body.classList.add('dialog-open');const first=dialog.querySelector('button,[href]');first?.focus();}}
   function closeDialog(dialog) {if(dialog.open)dialog.close();document.body.classList.remove('dialog-open');state.focusBeforeDialog?.focus?.();state.focusBeforeDialog=null;}
   function openPlayer(video, opener) {
     const id=String(videoId(video)||'');const iframe=$('#youtubePlayer'), direct=$('#youtubeDirectLink');
-    $('#playerTitle').textContent=titleOf(video)||'Untitled video';$('#playerChannel').textContent=val(video.channel_name,video.channel,'');
+    $('#playerTitle').textContent=titleOf(video)||'Untitled video';
+    const channelLink=$('#playerChannel'),channelName=val(video.channel_name,video.channel,''),channelId=String(video.channel_id||'').trim();
+    channelLink.textContent=channelName;
+    if(channelName&&/^UC[A-Za-z0-9_-]{22}$/.test(channelId)){channelLink.href=`https://www.youtube.com/channel/${channelId}`;channelLink.hidden=false;}
+    else{channelLink.removeAttribute('href');channelLink.hidden=!channelName;}
     direct.href=`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
     const safeId=/^[A-Za-z0-9_-]{11}$/.test(id);
     $('#playerUnavailable').hidden=safeId;
