@@ -264,7 +264,9 @@
   }
   function csvVideos(text) {
     return parseSemicolonCsv(text).map(row=>{
-      const id=row.youtube_video_id||idFromYouTubeUrl(row.youtube_url||'');
+      const rawId=(row.youtube_video_id||'').trim();
+      const linkedId=idFromYouTubeUrl(row.youtube_url||'');
+      const id=/^[A-Za-z0-9_-]{11}$/.test(rawId)?rawId:linkedId;
       const title=row.catalogue_title_en||row.catalogue_title||'';
       const featured=/^(1|true|yes|si|sí)$/i.test(row.featured||'');
       return {
