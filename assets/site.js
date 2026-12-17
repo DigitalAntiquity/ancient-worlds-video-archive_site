@@ -23,7 +23,10 @@
   const val = (...values) => values.find(value => value !== undefined && value !== null && value !== '');
   const list = value => Array.isArray(value) ? value : (value == null || value === '' ? [] : String(value).split(/[,;|]/).map(s=>s.trim()).filter(Boolean));
   const videoId = video => val(video.youtube_video_id, video.youtube_id, video.video_id, video.id);
-  const titleOf = video => state.lang === 'es' ? val(video.catalogue_title_es, video.catalogue_title, video.catalogue_title_en, video.title, video.original_youtube_title, '') : val(video.catalogue_title_en, video.catalogue_title, video.title, video.original_youtube_title, '');
+  const titleOf = video => {
+    if(['de','fr'].includes(String(video.language||'').toLowerCase().split('-')[0])) return val(video.original_youtube_title, video.catalogue_title, video.catalogue_title_en, video.catalogue_title_es, video.title, '');
+    return state.lang === 'es' ? val(video.catalogue_title_es, video.catalogue_title, video.catalogue_title_en, video.title, video.original_youtube_title, '') : val(video.catalogue_title_en, video.catalogue_title, video.title, video.original_youtube_title, '');
+  };
   const categoryCanonical = video => val(video.category_en, video.category, video.category_name, video.category_label, '');
   const categoryOf = video => {
     const canonical=categoryCanonical(video);
