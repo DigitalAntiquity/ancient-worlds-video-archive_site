@@ -23,7 +23,7 @@
   const val = (...values) => values.find(value => value !== undefined && value !== null && value !== '');
   const list = value => Array.isArray(value) ? value : (value == null || value === '' ? [] : String(value).split(/[,;|]/).map(s=>s.trim()).filter(Boolean));
   const videoId = video => val(video.youtube_video_id, video.youtube_id, video.video_id, video.id);
-  const titleOf = video => val(video.catalogue_title, video.title, video.original_youtube_title, '');
+  const titleOf = video => state.lang === 'es' ? val(video.catalogue_title_es, video.catalogue_title, video.catalogue_title_en, video.title, video.original_youtube_title, '') : val(video.catalogue_title_en, video.catalogue_title, video.title, video.original_youtube_title, '');
   const categoryCanonical = video => val(video.category_en, video.category, video.category_name, video.category_label, '');
   const categoryOf = video => {
     const canonical=categoryCanonical(video);
@@ -92,7 +92,7 @@
     fillOptions('#videoLanguageFilter',state.all.map(v=>v.language),'anyLanguage');
   }
   function textIndex(video) {
-    return norm([video.catalogue_title,video.title,video.original_youtube_title,video.channel_name,video.description,video.topic,video.historical_period,video.period,video.location,video.language,categoryCanonical(video),categoryOf(video),eventCanonical(video),eventOf(video),...termCanonical(video,'keywords'),...termLocalized(video,'keywords'),...termCanonical(video,'tags'),...termLocalized(video,'tags')].filter(Boolean).join(' '));
+    return norm([video.catalogue_title,video.title,video.original_youtube_title,video.channel_name,video.description,video.description_es,video.topic,video.historical_period,video.period,video.location,video.language,categoryCanonical(video),categoryOf(video),eventCanonical(video),eventOf(video),...termCanonical(video,'keywords'),...termLocalized(video,'keywords'),...termCanonical(video,'tags'),...termLocalized(video,'tags')].filter(Boolean).join(' '));
   }
   function matches(video) {
     const q=norm($('#searchInput').value.trim());
@@ -227,9 +227,72 @@
     $('#loadMore').addEventListener('click',()=>{state.shown+=state.pageSize;render();});
     document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#searchInput').focus();}});
   }
+  function parseSemicolonCsv(text) {
+    const source=String(text||'').replace(/^\uFEFF/,'');
+    const rows=[];let row=[],cell='',quoted=false;
+    for(let i=0;i<source.length;i++){
+      const char=source[i];
+      if(quoted){
+        if(char==='"'&&source[i+1]==='"'){cell+='"';i++;}
+        else if(char==='"')quoted=false;
+        else cell+=char;
+      } else if(char==='"'&&cell==='')quoted=true;
+      else if(char===';'){row.push(cell);cell='';}
+      else if(char==='\n'||char==='\r'){
+        if(char==='\r'&&source[i+1]==='\n')i++;
+        row.push(cell);cell='';
+        if(row.some(value=>value.trim()!==''))rows.push(row);
+        row=[];
+      } else cell+=char;
+    }
+    if(quoted)throw new Error('Unclosed quoted field in video CSV');
+    if(cell!==''||row.length){row.push(cell);if(row.some(value=>value.trim()!==''))rows.push(row);}
+    if(!rows.length)return [];
+    const headers=rows.shift().map(header=>header.trim().toLowerCase());
+    if(headers.some(header=>!header)||new Set(headers).size!==headers.length)throw new Error('Invalid or duplicate video CSV headers');
+    return rows.map(values=>Object.fromEntries(headers.map((header,index)=>[header,String(values[index]??'').trim()])));
+  }
+  function idFromYouTubeUrl(value) {
+    try {
+      const url=new URL(value);
+      if(url.hostname==='youtu.be')return url.pathname.split('/').filter(Boolean)[0]||'';
+      if(['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(url.hostname)){
+        return url.searchParams.get('v')||url.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)?.[1]||'';
+      }
+    } catch {}
+    return '';
+  }
+  function csvVideos(text) {
+    return parseSemicolonCsv(text).map(row=>{
+      const id=row.youtube_video_id||idFromYouTubeUrl(row.youtube_url||'');
+      const title=row.catalogue_title_en||row.catalogue_title||'';
+      const featured=/^(1|true|yes|si|sí)$/i.test(row.featured||'');
+      return {
+        youtube_video_id:id,
+        youtube_url:row.youtube_url||(id?`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`:''),
+        catalogue_title:title,
+        catalogue_title_en:row.catalogue_title_en||title,
+        catalogue_title_es:row.catalogue_title_es||'',
+        original_youtube_title:row.original_youtube_title||title,
+        description:row.description||'',description_es:row.description_es||'',
+        channel_name:row.channel_name||'',channel_id:row.channel_id||'',
+        thumbnail_url:row.thumbnail_url||(id?`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`:''),
+        category_en:row.category_en||'',category_es:row.category_es||'',
+        language:row.language||'',event_en:row.event_en||'',event_es:row.event_es||'',
+        youtube_upload_timestamp:row.youtube_upload_timestamp||'',catalogue_added_at:row.catalogue_added_at||'',
+        tags_en:row.tags_en||'',tags_es:row.tags_es||'',keywords_en:row.keywords_en||'',keywords_es:row.keywords_es||'',
+        featured,status:'PUBLISHED'
+      };
+    }).filter(video=>/^[A-Za-z0-9_-]{11}$/.test(video.youtube_video_id)&&Boolean(video.catalogue_title));
+  }
   async function loadCatalogue() {
-    try {const response=await fetch('catalogue/catalogue.json');if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(!data||!Array.isArray(data.videos))throw new Error('Invalid public catalogue');
-      const privatePreview=data.staging_preview===true&&["127.0.0.1","localhost","[::1]"].includes(location.hostname);document.getElementById("stagingBanner").hidden=!privatePreview;state.all=data.videos.filter(v=>v&&typeof v==='object'&&(privatePreview?['PUBLISHED','DRAFT'].includes(String(v.status||'').toUpperCase()):(!v.status||String(v.status).toUpperCase()==='PUBLISHED'))&&!v.private_admin_notes);
+    try {
+      const response=await fetch(`catalogue/videos.csv?t=${Date.now()}`,{cache:'no-store'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      state.all=csvVideos(await response.text());
+      if(!state.all.length)throw new Error('The video CSV has no valid video rows');
+      state.catalogueFailed=false;
+      document.getElementById('stagingBanner').hidden=true;
       $('#emptyState').hidden=true;
     } catch {state.all=[];state.catalogueFailed=true;}
     render();
