@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#101210">
   <meta name="description" content="Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds">
   <title>Ancient Worlds Video Archive</title>
-  <link rel="stylesheet" href="assets/site.css?v=20261217-credit-font1">
+  <link rel="stylesheet" href="assets/site.css?v=20261217-filterapply1">
   <script src="assets/forms.config.js"></script>
-  <script src="assets/site.js?v=20261217-feedback4" defer></script>
+  <script src="assets/site.js?v=20261217-feedback5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a><div class="staging-banner" id="stagingBanner" role="status" hidden data-i18n="stagingBanner">PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.</div>
@@ -61,7 +61,7 @@
             <label><span data-i18n="uploadTo">Upload to</span><input id="uploadTo" type="date"></label>
             <label><span data-i18n="addedFrom">Added to catalogue from</span><input id="addedFrom" type="date"></label>
             <label><span data-i18n="addedTo">Added to catalogue to</span><input id="addedTo" type="date"></label>
-            <button type="reset" class="reset-filters" data-i18n="clearFilters">Clear filters</button>
+            <div class="filter-actions"><button type="button" class="reset-filters" id="clearFilters" data-i18n="clearFilters">Clear filters</button><button type="button" class="button button-primary apply-filters" id="applyFilters" data-i18n="applyFilters">Apply filters</button></div>
           </div>
         </details>
         <label class="sort-control"><span data-i18n="sortBy">Sort by</span><select id="sortSelect">
@@ -81,7 +81,7 @@
 
     <section class="participate" aria-label="Participate">
       <div><p class="eyebrow" data-i18n="helpBuild">HELP BUILD THE ARCHIVE</p><h2 data-i18n="foundSomething">Have you found something that is not in the collection?</h2><p data-i18n="shareDiscovery">Share a discovery or let us know if a video is no longer available.</p></div>
-      <div class="participate-actions"><button class="button button-outline" type="button" data-feedback="suggestion" data-i18n="suggestVideo">Suggest a video</button><button class="button button-outline" type="button" data-feedback="report" data-i18n="reportLink">Report a broken link</button></div>
+      <div class="participate-actions"><a class="button button-outline" href="https://docs.google.com/forms/d/e/1FAIpQLSeRvIS4ZBaH-7Rnku49vL4-jcFnYWvcuiEee6Y-YMJbkgoloA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" data-i18n="suggestVideo">Suggest a video</a><a class="button button-outline" href="https://docs.google.com/forms/d/e/1FAIpQLScVGUbFPM5ttAJxGHMnC-1pamsBzQqvlmhcg45UwsUOIUHg9w/viewform?usp=header" target="_blank" rel="noopener noreferrer" data-i18n="reportLink">Report a broken link</a></div>
     </section>
   </main>
   <footer class="footer"><a class="footer-brand" href="#home"><span>ANCIENT WORLDS</span><b>VIDEO ARCHIVE</b></a><p data-i18n="subtitle">Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds</p><div class="footer-bottom"><span>© <span id="year"></span> Ancient Worlds Video Archive</span><span data-i18n="footerNote">A curated, human-led archive. Never automatically discovered.</span><button type="button" id="footerBookmark" class="footer-link" data-i18n="bookmark">Bookmark this website</button></div><p class="footer-credit"><span data-i18n="initiativePrefix">An initiative of the</span> «<a href="https://mundosantiguos.web.uah.es" target="_blank" rel="noopener noreferrer">Mundos antiguos digitales</a>» <span data-i18n="initiativeSuffix">Teaching Innovation Project ·</span> <a href="https://www.ucm.es/" target="_blank" rel="noopener noreferrer"><span data-i18n="ucmName">Complutense University of Madrid</span></a></p></footer>
