@@ -188,7 +188,7 @@
     document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#searchInput').focus();}});
   }
   async function loadCatalogue() {
-    try {const response=await fetch('catalogue/catalogue.json',{cache:'no-cache'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(!data||!Array.isArray(data.videos))throw new Error('Invalid public catalogue');
+    try {const response=await fetch('catalogue/catalogue.json');if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(!data||!Array.isArray(data.videos))throw new Error('Invalid public catalogue');
       const privatePreview=data.staging_preview===true&&["127.0.0.1","localhost","[::1]"].includes(location.hostname);document.getElementById("stagingBanner").hidden=!privatePreview;state.all=data.videos.filter(v=>v&&typeof v==='object'&&(privatePreview?['PUBLISHED','DRAFT'].includes(String(v.status||'').toUpperCase()):(!v.status||String(v.status).toUpperCase()==='PUBLISHED'))&&!v.private_admin_notes);
       $('#emptyState').hidden=true;
     } catch {state.all=[];$('#emptyState').hidden=false;$('#emptyState').querySelector('h3').textContent=t('catalogueError');$('#emptyState').querySelector('p:last-child').textContent='';}
