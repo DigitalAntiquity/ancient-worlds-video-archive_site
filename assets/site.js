@@ -179,8 +179,9 @@
     const applyFilters=()=>{
       state.appliedFilters=Object.fromEntries(Object.entries(filterFields).map(([key,selector])=>[key,$(selector).value]));
       state.shown=state.pageSize;$('#filterDetails').open=false;render();
+      $('#searchInput').scrollIntoView({block:'nearest'});
     };
-    $('#searchForm').addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.id==='applyFilters')applyFilters();});
+    $('#applyFilters').addEventListener('click',applyFilters);
     $('#sortSelect').addEventListener('change',()=>{state.shown=state.pageSize;render();});
     $('#loadMore').addEventListener('click',()=>{state.shown+=state.pageSize;render();});
     document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#searchInput').focus();}});
