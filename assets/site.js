@@ -159,7 +159,7 @@
   function render() {
     if(!$('#searchResults'))return;
     const filtered=activeFilters(), results=sortedVideos(), shelves=$('#shelves'), resultsNode=$('#searchResults');
-    populateFilters();setCount(state.all.length,filtered);
+    populateFilters();setCount(filtered?results.length:state.all.length,filtered);
     const filterN=Object.values(state.appliedFilters).filter(Boolean).length;
     $('#filterCount').hidden=!filterN;$('#filterCount').textContent=filterN;
     $('#emptyState').hidden=state.all.length>0||!state.catalogueFailed;
