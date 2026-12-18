@@ -7,9 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261218-round2">
   <meta name="description" content="Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds">
   <title>Ancient Worlds Video Archive</title>
-  <link rel="stylesheet" href="assets/site.css?v=20261218-player-fit4">
+  <link rel="stylesheet" href="assets/site.css?v=selection1">
   <script src="assets/forms.config.js"></script>
-  <script src="assets/site.js?v=20261218-player-fit4" defer></script>
+  <script src="assets/site.js?v=selection1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a><div class="staging-banner" id="stagingBanner" role="status" hidden data-i18n="stagingBanner">PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.</div>
@@ -71,6 +71,13 @@
           <option value="catalogue_desc" data-i18n="sortRecent">Recently added</option><option value="catalogue_asc" data-i18n="sortOldAdded">Earliest added</option><option value="upload_desc" data-i18n="sortUploadNew">Newest uploads</option><option value="upload_asc" data-i18n="sortUploadOld">Oldest uploads</option><option value="title_asc" data-i18n="sortTitleAZ">Title A–Z</option><option value="title_desc" data-i18n="sortTitleZA">Title Z–A</option>
         </select></label>
       </form>
+      <div class="selection-actions" id="selectionActions" hidden>
+        <button type="button" class="button button-outline" id="shareSelection">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
+          <span id="shareLabel" aria-live="polite"></span>
+        </button>
+        <button type="button" class="reset-filters" id="resetSelection"></button>
+      </div>
       <div id="searchResults" class="search-results" aria-live="polite" hidden></div>
       <div class="load-more-wrap"><button id="loadMore" class="button button-outline" type="button" hidden data-i18n="loadMore">Load more</button></div>
       <div id="shelves">
