@@ -25,3 +25,4 @@
 /* Keep the player and its controls inside the viewport by scaling the video frame first. */
 .player-window{width:min(760px,calc(100vw - clamp(24px,6vw,56px)),calc((100dvh - 220px)*1.7778));max-height:calc(100dvh - clamp(24px,6vw,56px));overflow:hidden}
 @media(max-height:520px){.player-dialog[open] .player-window{width:min(760px,calc(100vw - 24px),calc((100dvh - 140px)*1.7778));max-height:calc(100dvh - 12px);padding:12px}.player-header{margin-bottom:8px}.player-footnote{display:none}}
+.carousel-arrow:disabled{opacity:.35;cursor:default}
