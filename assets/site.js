@@ -155,6 +155,20 @@
     return section;
   }
   function setCount(n, filtered) {$('#archiveCount').textContent=filtered?(n===1?t('resultOne'):t('resultMany').replace('{count}',n)):(n===1?t('videoCountOne'):t('videoCountMany').replace('{count}',n));}
+  function addCarouselArrows(section) {
+    const carousel=section.querySelector('.carousel'),controls=section.querySelector('.shelf-controls');
+    if(!carousel||!controls)return;
+    controls.replaceChildren();
+    const left=node('button','carousel-arrow','‹'),right=node('button','carousel-arrow','›');
+    left.type=right.type='button';
+    left.setAttribute('aria-label',state.lang==='es'?'Desplazar hacia la izquierda':'Scroll left');
+    right.setAttribute('aria-label',state.lang==='es'?'Desplazar hacia la derecha':'Scroll right');
+    left.addEventListener('click',()=>carousel.scrollBy({left:-carousel.clientWidth*.8,behavior:'smooth'}));
+    right.addEventListener('click',()=>carousel.scrollBy({left:carousel.clientWidth*.8,behavior:'smooth'}));
+    const update=()=>{left.disabled=carousel.scrollLeft<=1;right.disabled=carousel.scrollLeft+carousel.clientWidth>=carousel.scrollWidth-1;};
+    carousel.addEventListener('scroll',update,{passive:true});
+    controls.append(left,right);requestAnimationFrame(update);
+  }
   function activeFilters() {
     return Boolean($('#searchInput').value.trim()||Object.values(state.appliedFilters).some(Boolean));
   }
@@ -171,8 +185,8 @@
     const recent=[...state.all].sort((a,b)=>{const da=dateValue(addedDate(a)),db=dateValue(addedDate(b));if(!da)return 1;if(!db)return -1;return db.localeCompare(da);}).slice(0,12);
     const featuredShelf=$('#featuredShelf'),recentShelf=$('#recentShelf');
     featuredShelf.hidden=!featured.length;recentShelf.hidden=!recent.length;
-    if(featured.length){const c=$('[data-shelf="featured"]');c.replaceChildren(...featured.slice(0,12).map(makeCard));}
-    if(recent.length){$('[data-shelf="recent"]').replaceChildren(...recent.map(makeCard));}
+    if(featured.length){const c=$('[data-shelf="featured"]');c.replaceChildren(...featured.slice(0,12).map(makeCard));addCarouselArrows(featuredShelf);}
+    if(recent.length){$('[data-shelf="recent"]').replaceChildren(...recent.map(makeCard));addCarouselArrows(recentShelf);}
     $('#eventShelves').replaceChildren();
     $('#categoryShelves').replaceChildren();
   }
