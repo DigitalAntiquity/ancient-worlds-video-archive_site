@@ -42,6 +42,7 @@
     return state.lang==='es'&&localized.length===english.length?localized:english;
   };
   const uploadDate = video => val(video.youtube_upload_timestamp, video.youtube_upload_date, video.upload_date, video.youtube_upload_api_value, '');
+  const uploadTime = video => {const raw=uploadDate(video);if(!raw)return 0;const time=new Date(raw).getTime();return Number.isFinite(time)?time:0;};
   const addedDate = video => val(video.catalogue_added_at, video.added_at, video.catalogue_date, '');
   const dateValue = value => { if (!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0,10) : d.toISOString().slice(0,10); };
   const displayDate = value => {const normalized=dateValue(value);if(!normalized)return t('dateUnavailable');const d=new Date(`${normalized}T12:00:00`);return new Intl.DateTimeFormat(state.lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);};
@@ -183,10 +184,12 @@
     shelves.hidden=false;resultsNode.hidden=true;$('#loadMore').hidden=true;$('#resultsEnd').hidden=true;
     const featured=state.all.filter(v=>v.featured===true||v.featured===1||v.featured==='1');
     const recent=[...state.all].sort((a,b)=>{const da=dateValue(addedDate(a)),db=dateValue(addedDate(b));if(!da)return 1;if(!db)return -1;return db.localeCompare(da);}).slice(0,12);
-    const featuredShelf=$('#featuredShelf'),recentShelf=$('#recentShelf');
-    featuredShelf.hidden=!featured.length;recentShelf.hidden=!recent.length;
+    const newestUploads=state.all.filter(video=>uploadTime(video)>0).sort((a,b)=>uploadTime(b)-uploadTime(a)).slice(0,12);
+    const featuredShelf=$('#featuredShelf'),recentShelf=$('#recentShelf'),uploadShelf=$('#uploadShelf');
+    featuredShelf.hidden=!featured.length;recentShelf.hidden=!recent.length;uploadShelf.hidden=!newestUploads.length;
     if(featured.length){const c=$('[data-shelf="featured"]');c.replaceChildren(...featured.slice(0,12).map(makeCard));addCarouselArrows(featuredShelf);}
     if(recent.length){$('[data-shelf="recent"]').replaceChildren(...recent.map(makeCard));addCarouselArrows(recentShelf);}
+    if(newestUploads.length){$('[data-shelf="upload"]').replaceChildren(...newestUploads.map(makeCard));addCarouselArrows(uploadShelf);}
     $('#eventShelves').replaceChildren();
     $('#categoryShelves').replaceChildren();
   }
