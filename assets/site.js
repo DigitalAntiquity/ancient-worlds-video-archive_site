@@ -202,6 +202,29 @@
   function hasUserFilters(){return activeFilters();}
   function openDialog(dialog, focusElement) {if(!dialog.open){state.focusBeforeDialog=focusElement||document.activeElement;dialog.showModal();document.body.classList.add('dialog-open');const first=dialog.querySelector('button,[href]');first?.focus();}}
   function closeDialog(dialog) {if(dialog.open)dialog.close();document.body.classList.remove('dialog-open');state.focusBeforeDialog?.focus?.();state.focusBeforeDialog=null;}
+  function fitPlayer() {
+    const dialog = $('#playerDialog');
+    if (!dialog.open) return;
+    const panel = $('.player-window', dialog);
+    const title = $('#playerTitle');
+    const frame = $('.player-frame-wrap', panel);
+    title.style.fontSize = '';
+    frame.style.maxWidth = '';
+    const lines = dialog.clientHeight <= 520 ? 2 : panel.clientWidth < 480 ? 4 : 2;
+    const style = getComputedStyle(title);
+    for (let size = parseFloat(style.fontSize); size > 15; size--) {
+      const lineHeight = parseFloat(style.lineHeight);
+      if (title.offsetHeight <= lineHeight + 1 ||
+          (title.offsetHeight <= lines * lineHeight + 1 && panel.scrollHeight <= panel.clientHeight)) break;
+      title.style.fontSize = (size - 1) + 'px';
+    }
+    // Reserve the measured header and footer, keeping the video at 16:9.
+    const excess = panel.scrollHeight - panel.clientHeight;
+    if (excess > 0) {
+      const height = Math.max(150, frame.getBoundingClientRect().height - excess - 1);
+      frame.style.maxWidth = Math.floor(height * 16 / 9) + 'px';
+    }
+  }
   function openPlayer(video, opener) {
     const id=String(videoId(video)||'');const iframe=$('#youtubePlayer'), direct=$('#youtubeDirectLink');state.currentVideoId=/^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
     $('#playerTitle').textContent=titleOf(video)||'Untitled video';
@@ -217,6 +240,10 @@
     $('#playerUnavailableNote').hidden=state.mediaConsent!=='allow';
     iframe.hidden=!safeId||state.mediaConsent!=='allow';iframe.src=safeId&&state.mediaConsent==='allow'?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1`:'';
     openDialog($('#playerDialog'),opener);
+    fitPlayer();
+    window.addEventListener('resize', fitPlayer);
+    document.fonts.ready.then(fitPlayer);
+    $('#playerDialog').addEventListener('close',()=>window.removeEventListener('resize',fitPlayer),{once:true});
     const close=()=>{iframe.src='about:blank';iframe.hidden=false;$('#playerUnavailable').hidden=true;state.currentVideoId='';};
     const dialog=$('#playerDialog');dialog.addEventListener('close',close,{once:true});
   }

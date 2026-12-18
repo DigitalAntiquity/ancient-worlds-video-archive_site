@@ -22,7 +22,22 @@
 
 .card-event{display:block;margin:0 0 8px;padding:0;border:0;background:transparent;color:var(--gold2);font-size:10px;text-align:left;cursor:pointer}.card-event:hover{text-decoration:underline}
 
-/* Keep the player and its controls inside the viewport by scaling the video frame first. */
-.player-window{width:min(760px,calc(100vw - clamp(24px,6vw,56px)),calc((100dvh - 220px)*1.7778));max-height:calc(100dvh - clamp(24px,6vw,56px));overflow:hidden}
-@media(max-height:520px){.player-dialog[open] .player-window{width:min(760px,calc(100vw - 24px),calc((100dvh - 140px)*1.7778));max-height:calc(100dvh - 12px);padding:12px}.player-header{margin-bottom:8px}.player-footnote{display:none}}
+.player-dialog[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.player-dialog[open] .player-window{max-height:100%;overflow:auto}
+.player-header>div{min-width:0;overflow-wrap:anywhere}
+.player-header h2{line-height:1.2}
+.player-frame-wrap{width:100%;margin-inline:auto}
+.player-unavailable{overflow:auto;justify-content:safe center}
+@media(max-height:520px){
+  .player-dialog[open]{padding:6px}
+  .player-window{padding:10px}
+  .player-header{margin-bottom:8px}
+  .player-footnote,.player-header .eyebrow{display:none}
+}
+@media(max-width:480px),(max-height:440px){
+  .player-header{gap:10px}
+  .player-unavailable{padding:6px;font-size:13px}
+  .player-unavailable p{margin-bottom:5px}
+  .player-unavailable .button{min-height:34px;padding:5px 12px}
+}
 .carousel-arrow:disabled{opacity:.35;cursor:default}
