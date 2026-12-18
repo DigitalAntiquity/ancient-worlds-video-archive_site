@@ -43,6 +43,12 @@
   const uploadDate = video => val(video.youtube_upload_timestamp, video.youtube_upload_date, video.upload_date, video.youtube_upload_api_value, '');
   const uploadTime = video => {const raw=uploadDate(video);if(!raw)return 0;const time=new Date(raw).getTime();return Number.isFinite(time)?time:0;};
   const addedDate = video => val(video.catalogue_added_at, video.added_at, video.catalogue_date, '');
+  function compareAdded(a, b, ascending = false) {
+    const left = Date.parse(addedDate(a)), right = Date.parse(addedDate(b));
+    if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
+    if (!Number.isFinite(right)) return -1;
+    return ascending ? left - right : right - left;
+  }
   const dateValue = value => { if (!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0,10) : d.toISOString().slice(0,10); };
   const displayDate = value => {const normalized=dateValue(value);if(!normalized)return t('dateUnavailable');const d=new Date(`${normalized}T12:00:00`);return new Intl.DateTimeFormat(state.lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);};
   const unique = values => [...new Set(values.flatMap(value=>Array.isArray(value)?value:[value]).filter(Boolean).map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
@@ -115,7 +121,8 @@
   function sortedVideos() {
     const mode=$('#sortSelect').value;
     return state.all.filter(matches).sort((a,b)=>{
-      const getDate=v=>mode.startsWith('catalogue')?dateValue(addedDate(v)):dateValue(uploadDate(v));
+      if(mode.startsWith('catalogue')) return compareAdded(a,b,mode==='catalogue_asc');
+      const getDate=v=>dateValue(uploadDate(v));
       if(mode==='title_asc'||mode==='title_desc'){const cmp=String(titleOf(a)).localeCompare(String(titleOf(b)),undefined,{sensitivity:'base'});return mode==='title_desc'?-cmp:cmp;}
       const da=getDate(a),db=getDate(b);if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;const cmp=da.localeCompare(db);return mode.endsWith('_asc')?cmp:-cmp;
     });
@@ -182,7 +189,7 @@
     if(filtered){shelves.hidden=true;resultsNode.hidden=false;resultsNode.replaceChildren();results.slice(0,state.shown).forEach(v=>resultsNode.append(makeCard(v)));$('#loadMore').hidden=results.length<=state.shown;$('#emptyState').hidden=results.length>0||(!state.all.length&&!state.catalogueFailed);$('#emptyState').querySelector('h3').textContent=state.catalogueFailed?t('catalogueError'):t('noMatches');$('#emptyState').querySelector('p:last-child').textContent='';$('#resultsEnd').hidden=results.length===0||results.length>state.shown;return;}
     shelves.hidden=false;resultsNode.hidden=true;$('#loadMore').hidden=true;$('#resultsEnd').hidden=true;
     const featured=state.all.filter(v=>v.featured===true||v.featured===1||v.featured==='1');
-    const recent=[...state.all].sort((a,b)=>{const da=dateValue(addedDate(a)),db=dateValue(addedDate(b));if(!da)return 1;if(!db)return -1;return db.localeCompare(da);}).slice(0,12);
+    const recent=[...state.all].sort(compareAdded).slice(0,12);
     const newestUploads=state.all.filter(video=>uploadTime(video)>0).sort((a,b)=>uploadTime(b)-uploadTime(a)).slice(0,12);
     const featuredShelf=$('#featuredShelf'),recentShelf=$('#recentShelf'),uploadShelf=$('#uploadShelf');
     featuredShelf.hidden=!featured.length;recentShelf.hidden=!recent.length;uploadShelf.hidden=!newestUploads.length;
