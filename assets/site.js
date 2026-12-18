@@ -191,6 +191,7 @@
     $('#playerUnavailable').hidden=safeId&&state.mediaConsent==='allow';
     $('#playerConsentCopy').hidden=state.mediaConsent==='allow'||!safeId;
     $('#playerAllowMedia').hidden=state.mediaConsent==='allow'||!safeId;
+    $('#playerUnavailableNote').hidden=state.mediaConsent!=='allow';
     iframe.hidden=!safeId||state.mediaConsent!=='allow';iframe.src=safeId&&state.mediaConsent==='allow'?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1`:'';
     openDialog($('#playerDialog'),opener);
     const close=()=>{iframe.src='about:blank';iframe.hidden=false;$('#playerUnavailable').hidden=true;state.currentVideoId='';};
