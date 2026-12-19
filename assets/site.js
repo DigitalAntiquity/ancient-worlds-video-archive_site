@@ -131,15 +131,20 @@
     });
   }
   function node(tag, className, text) {const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
+  const eventPageSize = 12;
+  let eventLimit = eventPageSize;
   function filterEventList() {
     const query = norm($('#eventSearch').value.trim());
     let count = 0;
     for (const item of $('#eventList').children) {
-      item.hidden = !item.dataset.search.includes(query);
-      if (!item.hidden) count++;
+      const matchesQuery = item.dataset.search.includes(query);
+      item.hidden = !matchesQuery || count >= eventLimit;
+      if (matchesQuery) count++;
     }
     $('#eventTotal').textContent = count ? count+' '+(count===1?(state.lang==='es'?'evento':'event'):t('events').toLowerCase()) : t('noEvents');
-    $('#eventList').scrollTop = 0;
+    $('#moreEventsWrap').hidden = count <= eventLimit;
+    $('#resetEvents').hidden = !$('#eventSearch').value && eventLimit === eventPageSize;
+    $('#resetEvents').textContent = state.lang==='es'?'Restablecer':'Reset';
   }
   function buildEventList() {
     const groups = new Map();
@@ -371,7 +376,22 @@
     const player=$('#playerDialog');player.addEventListener('cancel',e=>{e.preventDefault();closeDialog(player);});$$('[data-close-player]',player).forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeDialog(player);}));
     $$('[data-feedback]').forEach(button=>button.addEventListener('click',()=>openFeedbackForm(button.dataset.feedback,null,button)));
     $('#searchForm').addEventListener('submit',e=>e.preventDefault());
-    $('#eventSearch').addEventListener('input',filterEventList);
+    $('#eventSearch').addEventListener('input',()=>{
+      eventLimit = eventPageSize;
+      filterEventList();
+    });
+    $('#resetEvents').addEventListener('click',()=>{
+      $('#eventSearch').value = '';
+      eventLimit = eventPageSize;
+      filterEventList();
+      $('#eventSearch').focus({preventScroll:true});
+    });
+    $('#moreEvents').addEventListener('click',()=>{
+      const firstNew = eventLimit;
+      eventLimit += eventPageSize;
+      filterEventList();
+      $$('#eventList li:not([hidden]) button')[firstNew]?.focus({preventScroll:true});
+    });
     $('#searchInput').addEventListener('input',()=>{state.shown=state.pageSize;render();});
     $('#shareSelection').addEventListener('click',copySelection);
     $('#resetSelection').addEventListener('click',()=>{

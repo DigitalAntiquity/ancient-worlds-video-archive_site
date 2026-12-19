@@ -7,9 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261218-round2">
   <meta name="description" content="Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds">
   <title>Ancient Worlds Video Archive</title>
-  <link rel="stylesheet" href="assets/site.css?v=events1">
+  <link rel="stylesheet" href="assets/site.css?v=events2">
   <script src="assets/forms.config.js"></script>
-  <script src="assets/site.js?v=events1" defer></script>
+  <script src="assets/site.js?v=events2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a><div class="staging-banner" id="stagingBanner" role="status" hidden data-i18n="stagingBanner">PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.</div>
@@ -98,8 +98,12 @@
         <div><p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p><h2 id="eventsTitle" data-i18n="events">Events</h2></div>
         <input type="search" id="eventSearch" data-i18n-placeholder="findEvent" data-i18n-aria="findEvent" placeholder="Find an event" aria-label="Find an event" aria-controls="eventList">
       </div>
-      <p class="archive-count" id="eventTotal" aria-live="polite"></p>
+      <div class="event-tools">
+        <p class="archive-count" id="eventTotal" aria-live="polite"></p>
+        <button type="button" class="reset-filters" id="resetEvents" aria-controls="eventSearch eventList" hidden>Reset</button>
+      </div>
       <ul id="eventList"></ul>
+      <div class="load-more-wrap" id="moreEventsWrap" hidden><button type="button" class="button button-outline" id="moreEvents" aria-controls="eventList" data-i18n="loadMore">Load more</button></div>
     </section>
     <section class="participate" aria-label="Participate">
       <div><p class="eyebrow" data-i18n="helpBuild">HELP BUILD THE ARCHIVE</p><h2 data-i18n="foundSomething">Have you found something that is not in the collection or is not working?</h2><p data-i18n="shareDiscovery">Share a video or let us know if any link is no longer available.</p></div>
