@@ -53,7 +53,15 @@
   }
   const dateValue = value => { if (!value) return ''; const d=new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0,10) : d.toISOString().slice(0,10); };
   const displayDate = value => {const normalized=dateValue(value);if(!normalized)return t('dateUnavailable');const d=new Date(`${normalized}T12:00:00`);return new Intl.DateTimeFormat(state.lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);};
-  const unique = values => [...new Set(values.flatMap(value=>Array.isArray(value)?value:[value]).filter(Boolean).map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+  const collators = new Map();
+  function sortKey(value) {
+    const text = String(value ?? '').trimStart();
+    return text.replace(/^\p{Quotation_Mark}[^\p{L}]*/u,'') || text;
+  }
+  function compareLabels(a,b) {
+    if (!collators.has(state.lang)) collators.set(state.lang,new Intl.Collator(state.lang,{sensitivity:'base'}));
+    return collators.get(state.lang).compare(sortKey(a),sortKey(b));
+  }
   const standardCategory = (category) => {
     const key=norm(category);
     if(key==='conferences and lectures'||key==='conferences & lectures')return state.lang==='es'?'Conferencias y ponencias':category;
@@ -75,30 +83,20 @@
     buildEventList();
     render();
   }
-  function optionLabel(value) { return standardCategory(value); }
-  function fillOptions(selector, values, placeholderKey) {
+  function fillOptions(selector, values, placeholderKey, labelFor = standardCategory) {
     const select=$(selector), current=select.value;
     select.replaceChildren(new Option(t(placeholderKey),''));
-    unique(values).forEach(value=>select.add(new Option(optionLabel(value),value)));
+    [...new Set(values.filter(Boolean))].map(value=>new Option(labelFor(value),value))
+      .sort((a,b)=>compareLabels(a.text,b.text)).forEach(option=>select.add(option));
     if([...select.options].some(o=>o.value===current))select.value=current;
   }
   function fillCategoryOptions() {
-    const select=$('#categoryFilter'),current=select.value;
-    select.replaceChildren(new Option(t('allCategories'),''));
-    unique(state.all.map(categoryCanonical)).forEach(key=>{
-      const video=state.all.find(item=>categoryCanonical(item)===key);
-      select.add(new Option(categoryOf(video),key));
-    });
-    if([...select.options].some(option=>option.value===current))select.value=current;
+    fillOptions('#categoryFilter',state.all.map(categoryCanonical),'allCategories',
+      key=>categoryOf(state.all.find(item=>categoryCanonical(item)===key)));
   }
   function fillEventOptions() {
-    const select=$('#eventFilter'),current=select.value;
-    select.replaceChildren(new Option(t('allEvents'),''));
-    unique(state.all.map(eventCanonical)).forEach(key=>{
-      const video=state.all.find(item=>eventCanonical(item)===key);
-      select.add(new Option(eventOf(video),key));
-    });
-    if([...select.options].some(option=>option.value===current))select.value=current;
+    fillOptions('#eventFilter',state.all.map(eventCanonical),'allEvents',
+      key=>eventOf(state.all.find(item=>eventCanonical(item)===key)));
   }
   function populateFilters() {
     fillCategoryOptions();
@@ -126,7 +124,7 @@
     return state.all.filter(matches).sort((a,b)=>{
       if(mode.startsWith('catalogue')) return compareAdded(a,b,mode==='catalogue_asc');
       const getDate=v=>dateValue(uploadDate(v));
-      if(mode==='title_asc'||mode==='title_desc'){const cmp=String(titleOf(a)).localeCompare(String(titleOf(b)),undefined,{sensitivity:'base'});return mode==='title_desc'?-cmp:cmp;}
+      if(mode==='title_asc'||mode==='title_desc'){const cmp=compareLabels(titleOf(a),titleOf(b));return mode==='title_desc'?-cmp:cmp;}
       const da=getDate(a),db=getDate(b);if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;const cmp=da.localeCompare(db);return mode.endsWith('_asc')?cmp:-cmp;
     });
   }
@@ -143,7 +141,7 @@
     }
     $('#eventTotal').textContent = count ? count+' '+(count===1?(state.lang==='es'?'evento':'event'):t('events').toLowerCase()) : t('noEvents');
     $('#moreEventsWrap').hidden = count <= eventLimit;
-    $('#resetEvents').hidden = !$('#eventSearch').value && eventLimit === eventPageSize;
+    $('#resetEvents').disabled = !$('#eventSearch').value && eventLimit === eventPageSize;
     $('#resetEvents').textContent = state.lang==='es'?'Restablecer':'Reset';
   }
   function buildEventList() {
@@ -154,7 +152,7 @@
       if (!groups.has(key)) groups.set(key,{key,label:eventOf(video),count:0});
       groups.get(key).count++;
     }
-    const events = [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,state.lang,{sensitivity:'base'}));
+    const events = [...groups.values()].sort((a,b)=>compareLabels(a.label,b.label));
     $('#eventList').replaceChildren(...events.map(({key,label,count})=>{
       const item = node('li');
       item.dataset.search = norm(label+' '+key);

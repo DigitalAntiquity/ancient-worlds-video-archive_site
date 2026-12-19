@@ -49,6 +49,7 @@
 #eventSearch{display:block;width:100%;min-width:0;padding:11px 14px;border:1px solid #494b40;border-radius:4px;background:#171916;color:var(--text);font-size:14px}
 .event-tools{position:relative;width:min(100%,400px);min-width:0;margin-inline-start:auto}
 #resetEvents{position:absolute;top:100%;right:0;height:40px;padding:0 0 0 8px;text-align:right}
+#resetEvents:disabled{color:var(--muted);cursor:default}
 #eventTotal{display:flex;align-items:center;min-height:40px;padding-right:96px;margin:0 0 6px;text-align:left}
 #eventList{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,355px),1fr));column-gap:32px}
 #eventList li:not([hidden]){display:flex;min-width:0}
