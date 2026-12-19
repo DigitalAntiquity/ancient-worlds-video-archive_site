@@ -53,6 +53,7 @@
 #eventList{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,355px),1fr));column-gap:32px}
 #eventList li:not([hidden]){display:flex;min-width:0}
 .event-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-width:0;padding:16px 6px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);text-align:left;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+.event-entry{cursor:pointer}
 .event-entry>span:first-child{min-width:0;white-space:normal}
 .event-size{flex:none;color:var(--gold2);font-size:11px}
 .event-entry:hover,.event-entry:focus-visible{color:var(--gold2);background:#ffffff08;outline-offset:-2px}
