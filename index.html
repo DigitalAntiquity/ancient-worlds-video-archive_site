@@ -7,9 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261218-round2">
   <meta name="description" content="Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds">
   <title>Ancient Worlds Video Archive</title>
-  <link rel="stylesheet" href="assets/site.css?v=player-event1">
+  <link rel="stylesheet" href="assets/site.css?v=events1">
   <script src="assets/forms.config.js"></script>
-  <script src="assets/site.js?v=player-event1" defer></script>
+  <script src="assets/site.js?v=events1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a><div class="staging-banner" id="stagingBanner" role="status" hidden data-i18n="stagingBanner">PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.</div>
@@ -21,6 +21,7 @@
     <nav class="main-nav" aria-label="Main navigation">
       <a href="#home" data-i18n="navHome">Home</a>
       <a href="#collection" data-i18n="navExplore">Explore</a>
+      <a href="#events" data-i18n="events">Events</a>
       <button class="nav-link" id="bookmarkOpen" type="button" data-i18n="bookmark">Bookmark this website</button>
       <label class="language-picker"><span class="sr-only" data-i18n="language">Language</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="es">ES</option></select></label>
     </nav>
@@ -28,6 +29,7 @@
   </header>
   <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
     <a href="#home" data-i18n="navHome">Home</a><a href="#collection" data-i18n="navExplore">Explore</a>
+    <a href="#events" data-i18n="events">Events</a>
     <button class="nav-link" id="mobileBookmarkOpen" type="button" data-i18n="bookmark">Bookmark this website</button>
     <label class="mobile-language"><span data-i18n="language">Language</span><select id="mobileLanguageSelect" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select></label>
   </nav>
@@ -46,7 +48,7 @@
     </section>
 
     <section class="discovery" id="collection" aria-labelledby="collectionTitle">
-      <div class="section-heading"><div><p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p><h2 id="collectionTitle" data-i18n="collection">Explore the collection</h2></div><p class="archive-count" id="archiveCount" aria-live="polite"></p></div>
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p><h2 id="collectionTitle" tabindex="-1" data-i18n="collection">Explore the collection</h2></div><p class="archive-count" id="archiveCount" aria-live="polite"></p></div>
       <form class="search-panel" id="searchForm" role="search">
         <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only" data-i18n="searchLabel">Search the archive</span><input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search titles, people, places, keywords…"><kbd>/</kbd></label>
         <details class="filter-details" id="filterDetails"><summary><span aria-hidden="true">☷</span> <span data-i18n="filters">Filters</span><span class="filter-count" id="filterCount" hidden>0</span></summary>
@@ -91,6 +93,14 @@
       <div class="results-end" id="resultsEnd" hidden><span data-i18n="endOfResults">You have reached the end of the collection.</span></div>
     </section>
 
+    <section class="discovery event-directory" id="events" aria-labelledby="eventsTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p><h2 id="eventsTitle" data-i18n="events">Events</h2></div>
+        <input type="search" id="eventSearch" data-i18n-placeholder="findEvent" data-i18n-aria="findEvent" placeholder="Find an event" aria-label="Find an event" aria-controls="eventList">
+      </div>
+      <p class="archive-count" id="eventTotal" aria-live="polite"></p>
+      <ul id="eventList"></ul>
+    </section>
     <section class="participate" aria-label="Participate">
       <div><p class="eyebrow" data-i18n="helpBuild">HELP BUILD THE ARCHIVE</p><h2 data-i18n="foundSomething">Have you found something that is not in the collection or is not working?</h2><p data-i18n="shareDiscovery">Share a video or let us know if any link is no longer available.</p></div>
       <div class="participate-actions"><a class="button button-outline" href="https://docs.google.com/forms/d/e/1FAIpQLSeRvIS4ZBaH-7Rnku49vL4-jcFnYWvcuiEee6Y-YMJbkgoloA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" data-i18n="suggestVideo">Suggest a video</a><a class="button button-outline" href="https://docs.google.com/forms/d/e/1FAIpQLScVGUbFPM5ttAJxGHMnC-1pamsBzQqvlmhcg45UwsUOIUHg9w/viewform?usp=header" target="_blank" rel="noopener noreferrer" data-i18n="reportLink">Report a broken link</a></div>

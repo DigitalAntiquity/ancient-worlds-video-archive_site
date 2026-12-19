@@ -3,12 +3,14 @@
 
   const TEXT = {
     en: {
+      events:'Events',findEvent:'Find an event',noEvents:'No matching events',
       reportForVideo:'Broken-link report for this video',stagingBanner:'PRIVATE STAGING PREVIEW · Draft and proposed changes are visible only on this computer.',
       cookieTitle:'Your privacy choices',cookieCopy:'This archive stores your language and privacy preferences in your browser. If you allow thumbnails or embeds from external video platforms such as YouTube, Vimeo or others, those services may use cookies or collect device data. External media stays blocked until you opt in.',cookieAllow:'Allow external media',cookieReject:'Reject optional media',cookieCustomize:'Settings',cookieSave:'Save choice',cookieMedia:'External video thumbnails and embedded players',cookieSettings:'Cookie settings',cookieNeeded:'Allow external video content to load previews and play this video.',cookieAllowInPlayer:'Allow and play',
       skip:'Skip to content',navHome:'Home',navExplore:'Explore',bookmark:'Bookmark this website',language:'Language',openMenu:'Open menu',closeMenu:'Close menu',
       curated:'A CURATED COLLECTION',subtitle:'Lectures, Documentaries, Interviews, Discoveries and More from the Ancient Worlds',heroCopy:'Explore the histories, ideas and material cultures that shaped our world.',exploreCollection:'Explore the collection',manualPolicy:'New videos are added exclusively through manual administrator actions or manually reviewed visitor suggestions. The catalogue never searches for or automatically imports new uploads from YouTube or any other site. Videos are not stored; the archive only links to them.',theArchive:'THE ARCHIVE',collection:'Explore the collection',filters:'Filters',searchLabel:'Search the archive',searchPlaceholder:'Search titles, people, places, keywords…',category:'Category',allCategories:'All categories',languageFilter:'Video language',anyLanguage:'Any language',channel:'Channel',allChannels:'All channels',tag:'Tag',allTags:'All tags',keyword:'Keyword',allKeywords:'All keywords',topic:'Topic',allTopics:'All topics',period:'Historical period',allPeriods:'All periods',location:'Location',allLocations:'All locations',event:'Event',allEvents:'All events',byEvent:'BY EVENT',uploadFrom:'Upload from',uploadTo:'Upload to',addedFrom:'Added to catalogue from',addedTo:'Added to catalogue to',clearFilters:'Clear filters',applyFilters:'Apply filters',sortBy:'Sort by',sortRecent:'Recently added',sortOldAdded:'Earliest added',sortUploadNew:'Newest uploads',sortUploadOld:'Oldest uploads',sortTitleAZ:'Title A–Z',sortTitleZA:'Title Z–A',editorsSelection:"EDITOR'S SELECTION",featured:'Featured',freshFromArchive:'FRESH FROM THE ARCHIVE',recentlyAdded:'Recently added',awaitingStories:'A LIVING ARCHIVE',emptyTitle:'The collection is taking shape',emptyCopy:'There are no published videos to show just yet. Check back as this curated archive grows.',endOfResults:'You have reached the end of the collection.',helpBuild:'HELP BUILD THE ARCHIVE',foundSomething:'Have you found something that is not in the collection or is not working?',shareDiscovery:'Share a video or let us know if any link is no longer available.',suggestVideo:'Suggest a video',reportLink:'Report a broken link',footerNote:'A curated, human-led archive. Never automatically discovered.',initiativePrefix:'An initiative of the',initiativeSuffix:'Teaching Innovation Project ·',ucmName:'Complutense University of Madrid',nowPlaying:'NOW PLAYING',closePlayer:'Close player',closeDialog:'Close dialog',embedUnavailable:'This video may be unavailable, private or restricted from embedding.',watchOnYoutube:'Open on YouTube ↗',playerHint:'If playback is unavailable or restricted, open the video directly on YouTube:',keepClose:'KEEP THE ARCHIVE CLOSE',bookmarkHelpTitle:'Save this archive for later',bookmarkHelpCopy:"Your browser does not allow this page to add a bookmark automatically. Use your browser's bookmark or favourites menu, or press:",windowsLinux:'Windows / Linux',bookmarkMenuHint:'You can also choose “Bookmark” or “Add to favourites” from your browser menu.',formLinkStatus:'VISITOR FEEDBACK',formNotConnectedTitle:'Feedback form not connected yet',suggestionFormNotConfigured:'The Google Form for video suggestions has not been connected yet. Suggestions are reviewed manually and submission does not guarantee publication.',reportFormNotConfigured:'The Google Form for broken-link reports has not been connected yet.',comingSoon:'COMING IN A LATER PHASE',loading:'Loading the public catalogue…',catalogueError:'The catalogue could not be loaded right now. Please try again later.',videoCountOne:'1 video',videoCountMany:'{count} videos',resultOne:'1 result',resultMany:'{count} results',noMatches:'No videos match these search criteria.',dateUnavailable:'Upload date unavailable',uncategorized:'Uncategorised',loadMore:'Load more',suggestComingTitle:'Suggest a video',suggestComingCopy:'Visitor suggestion forms and review are planned for a later phase. New videos are added only after manual administrator review.',reportComingTitle:'Report a broken link',reportComingCopy:'Broken-link reporting and review are planned for a later phase.',
       },
     es: {
+      events:'Eventos',findEvent:'Buscar un evento',noEvents:'No hay eventos que coincidan',
       reportForVideo:'Aviso de enlace roto para este vídeo',stagingBanner:'VISTA PREVIA PRIVADA · Los borradores y cambios propuestos solo se ven en este equipo.',
       cookieTitle:'Tus opciones de privacidad',cookieCopy:'Este archivo guarda en tu navegador las preferencias de idioma y privacidad. Si permites miniaturas o reproductores de plataformas externas, como YouTube, Vimeo u otras, esos servicios pueden usar cookies o recopilar datos del dispositivo. El contenido externo permanece bloqueado hasta que lo autorices.',cookieAllow:'Permitir contenido externo',cookieReject:'Rechazar contenido opcional',cookieCustomize:'Configurar',cookieSave:'Guardar elección',cookieMedia:'Miniaturas y reproductores de vídeo externos',cookieSettings:'Configuración de privacidad',cookieNeeded:'Permite el contenido de vídeo externo para cargar la vista previa y reproducirlo.',cookieAllowInPlayer:'Permitir y reproducir',
       skip:'Saltar al contenido',navHome:'Inicio',navExplore:'Explorar',bookmark:'Guardar esta web en favoritos',language:'Idioma',openMenu:'Abrir menú',closeMenu:'Cerrar menú',
@@ -70,6 +72,7 @@
     $('#languageSelect').value=state.lang;
     $('#mobileLanguageSelect').value=state.lang;
     $('#menuToggle').setAttribute('aria-label',t($('#mobileNav').hidden?'openMenu':'closeMenu'));
+    buildEventList();
     render();
   }
   function optionLabel(value) { return standardCategory(value); }
@@ -128,12 +131,47 @@
     });
   }
   function node(tag, className, text) {const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
+  function filterEventList() {
+    const query = norm($('#eventSearch').value.trim());
+    let count = 0;
+    for (const item of $('#eventList').children) {
+      item.hidden = !item.dataset.search.includes(query);
+      if (!item.hidden) count++;
+    }
+    $('#eventTotal').textContent = count ? count+' '+(count===1?(state.lang==='es'?'evento':'event'):t('events').toLowerCase()) : t('noEvents');
+    $('#eventList').scrollTop = 0;
+  }
+  function buildEventList() {
+    const groups = new Map();
+    for (const video of state.all) {
+      const key = eventCanonical(video);
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key,{key,label:eventOf(video),count:0});
+      groups.get(key).count++;
+    }
+    const events = [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,state.lang,{sensitivity:'base'}));
+    $('#eventList').replaceChildren(...events.map(({key,label,count})=>{
+      const item = node('li');
+      item.dataset.search = norm(label+' '+key);
+      const button = node('button','event-entry');
+      button.type = 'button';
+      button.append(node('span','',label),node('span','event-size',count===1?t('videoCountOne'):t('videoCountMany').replace('{count}',count)));
+      button.addEventListener('click',()=>{
+        $('#filterDetails').open = false;
+        applyEventFilter(key);
+        $('#collectionTitle').focus({preventScroll:true});
+      });
+      item.append(button);
+      return item;
+    }));
+    filterEventList();
+  }
   function applyEventFilter(eventName) {
     $('#eventFilter').value=eventName;
     state.appliedFilters.event=eventName;
     state.shown=state.pageSize;
     render();
-    $('#searchResults').scrollIntoView({behavior:'smooth',block:'start'});
+    $('#collectionTitle').scrollIntoView({block:'start'});
   }
   function makeCard(video) {
     const card=node('article','video-card');
@@ -333,6 +371,7 @@
     const player=$('#playerDialog');player.addEventListener('cancel',e=>{e.preventDefault();closeDialog(player);});$$('[data-close-player]',player).forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeDialog(player);}));
     $$('[data-feedback]').forEach(button=>button.addEventListener('click',()=>openFeedbackForm(button.dataset.feedback,null,button)));
     $('#searchForm').addEventListener('submit',e=>e.preventDefault());
+    $('#eventSearch').addEventListener('input',filterEventList);
     $('#searchInput').addEventListener('input',()=>{state.shown=state.pageSize;render();});
     $('#shareSelection').addEventListener('click',copySelection);
     $('#resetSelection').addEventListener('click',()=>{
@@ -433,7 +472,9 @@
       readSelection(params);
     }
     render();
-    if (shared && activeFilters()) $('#collectionTitle').scrollIntoView({behavior:'instant',block:'start'});
+    buildEventList();
+    if (location.hash==='#events') $('#events').scrollIntoView({behavior:'instant'});
+    else if (shared && activeFilters()) $('#collectionTitle').scrollIntoView({behavior:'instant',block:'start'});
   }
   $('#year').textContent=String(new Date().getFullYear());
   $('#cookieBanner').hidden=Boolean(state.mediaConsent);
