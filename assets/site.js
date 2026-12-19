@@ -161,8 +161,12 @@
       button.append(node('span','',label),node('span','event-size',count===1?t('videoCountOne'):t('videoCountMany').replace('{count}',count)));
       button.addEventListener('click',()=>{
         $('#filterDetails').open = false;
-        applyEventFilter(key);
+        const params = new URLSearchParams({event:key});
+        readSelection(params);
+        history.replaceState(null,'','?'+params.toString());
+        render();
         $('#collectionTitle').focus({preventScroll:true});
+        $('#collectionTitle').scrollIntoView({block:'start'});
       });
       item.append(button);
       return item;
