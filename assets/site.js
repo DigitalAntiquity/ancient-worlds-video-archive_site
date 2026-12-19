@@ -266,6 +266,7 @@
     if(!$('#searchResults'))return;
     const filtered=activeFilters(), results=sortedVideos(), shelves=$('#shelves'), resultsNode=$('#searchResults');
     $('#selectionActions').hidden = !filtered;
+    $('#resetSelection').hidden = !filtered;
     shareLabel();
     $('#resetSelection').textContent = state.lang==='es'?'Restablecer':'Reset';
     populateFilters();setCount(filtered?results.length:state.all.length,filtered);
