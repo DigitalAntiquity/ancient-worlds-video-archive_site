@@ -143,6 +143,7 @@
     }
     $('#eventTotal').textContent = count ? count+' '+(count===1?(state.lang==='es'?'evento':'event'):t('events').toLowerCase()) : t('noEvents');
     $('#moreEventsWrap').hidden = count <= eventLimit;
+    $('#events .section-up').hidden = eventLimit === eventPageSize;
     $('#resetEvents').hidden = !$('#eventSearch').value && eventLimit === eventPageSize;
     $('#resetEvents').textContent = state.lang==='es'?'Restablecer':'Reset';
   }
