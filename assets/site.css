@@ -44,8 +44,8 @@
   .player-unavailable .button{min-height:34px;padding:5px 12px}
 }
 .carousel-arrow:disabled{opacity:.35;cursor:default}
-.button.section-up{display:flex;width:46px;height:46px;padding:0;margin:18px auto 0;border-radius:50%}
-.discovery:has(>.load-more-wrap:not([hidden]))>.section-up{margin-top:0}
+.button.section-up{display:flex;width:46px;height:46px;padding:0;margin:0 auto;border-radius:50%}
+.load-more-wrap[hidden]~.section-up{display:none}
 .event-directory{border-top:1px solid var(--line)}
 .event-directory .section-heading{flex-wrap:wrap;align-items:flex-end;margin-bottom:0}
 .event-tools .search-box{min-height:46px;font-size:14px}
